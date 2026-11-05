@@ -2,6 +2,9 @@
 // Connects the menus and buttons on the page to the topic files.
 
 var currentProblem = null;
+var currentTopicId = null;
+var currentLevel = null;
+var scores = loadScores();
 
 var unitSelect = document.getElementById("unit-select");
 var topicSelect = document.getElementById("topic-select");
@@ -14,6 +17,12 @@ var answer = document.getElementById("answer");
 var solutionButton = document.getElementById("solution-button");
 var newProblemButton = document.getElementById("new-problem-button");
 var mathWarning = document.getElementById("math-warning");
+var markButtons = document.getElementById("mark-buttons");
+var markMessage = document.getElementById("mark-message");
+var gotItButton = document.getElementById("got-it-button");
+var missedItButton = document.getElementById("missed-it-button");
+var scoreList = document.getElementById("score-list");
+var scoreWarning = document.getElementById("score-warning");
 
 // Loads every topic file listed in config.js, then runs "done".
 // If one file is missing, the others still work.
@@ -99,6 +108,8 @@ function showNewProblem() {
     tries = tries + 1;
   }
   currentProblem = problem;
+  currentTopicId = topicSelect.value;
+  currentLevel = difficulty;
 
   instruction.textContent = problem.instruction;
   drawMath(question, problem.questionTex);
@@ -121,11 +132,56 @@ function showNewProblem() {
 
   solution.hidden = true;
   solutionButton.textContent = "Show solution";
+  markButtons.hidden = false;
+  markMessage.hidden = true;
 }
 
 function toggleSolution() {
   solution.hidden = !solution.hidden;
   solutionButton.textContent = solution.hidden ? "Show solution" : "Hide solution";
+}
+
+// Saves whether you got the problem. The buttons hide afterward,
+// so one problem can only be counted once.
+function markProblem(gotIt) {
+  recordResult(scores, currentTopicId, currentLevel, gotIt);
+  scoreWarning.hidden = saveScores(scores);
+
+  markButtons.hidden = true;
+  markMessage.textContent = gotIt ? "Nice! Saved as got it." : "Saved as missed. Keep practicing!";
+  markMessage.hidden = false;
+  drawScores();
+}
+
+// Every topic in the app whose file loaded correctly.
+function allReadyTopics() {
+  var topics = [];
+  CONFIG.units.forEach(function (unit) {
+    topics = topics.concat(readyTopics(unit));
+  });
+  return topics;
+}
+
+// Shows each topic's score, with the topics that need practice first.
+function drawScores() {
+  scoreList.textContent = "";
+  topicsToPractice(scores, allReadyTopics()).forEach(function (topic) {
+    var totals = topicTotals(scores, topic.id);
+    var item = document.createElement("li");
+    var name = document.createElement("span");
+    var result = document.createElement("span");
+
+    name.textContent = topic.title;
+    if (totals.total === 0) {
+      result.textContent = "Not tried yet";
+    } else {
+      result.textContent = totals.right + " of " + totals.total + " (" + percentRight(totals) + "%)";
+    }
+
+    item.appendChild(name);
+    item.appendChild(result);
+    scoreList.appendChild(item);
+  });
 }
 
 unitSelect.addEventListener("change", function () {
@@ -136,9 +192,16 @@ topicSelect.addEventListener("change", showNewProblem);
 difficultySelect.addEventListener("change", showNewProblem);
 solutionButton.addEventListener("click", toggleSolution);
 newProblemButton.addEventListener("click", showNewProblem);
+gotItButton.addEventListener("click", function () {
+  markProblem(true);
+});
+missedItButton.addEventListener("click", function () {
+  markProblem(false);
+});
 
 loadTopicFiles(function () {
   fillUnitMenu();
   fillTopicMenu();
   showNewProblem();
+  drawScores();
 });

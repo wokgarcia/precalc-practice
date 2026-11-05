@@ -50,12 +50,24 @@
       <div class="answer-box">
         <strong>Answer:</strong> <span id="answer"></span>
       </div>
+      <div id="mark-buttons" class="buttons">
+        <button id="missed-it-button" type="button">Missed it</button>
+        <button id="got-it-button" class="primary" type="button">Got it</button>
+      </div>
+      <p id="mark-message" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>Your scores</h2>
+      <ul id="score-list"></ul>
+      <p id="score-warning" hidden>This browser isn't saving scores, so they'll reset when you close the page.</p>
     </section>
   </main>
 
   <!-- Order matters. app.js loads the topic files listed in config.js. -->
   <script src="js/helpers.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/scores.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

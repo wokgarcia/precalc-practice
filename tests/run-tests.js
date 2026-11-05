@@ -213,10 +213,50 @@ function testTheTools() {
   return errors;
 }
 
+// Uses made-up scores, so your real saved scores are never touched.
+function testTheScores() {
+  var errors = [];
+  function expect(isTrue, message) {
+    if (!isTrue) {
+      errors.push("scores: " + message);
+    }
+  }
+
+  var scores = {};
+  recordResult(scores, "a", "easy", true);
+  recordResult(scores, "a", "easy", true);
+  recordResult(scores, "a", "hard", false);
+  recordResult(scores, "b", "medium", true);
+  recordResult(scores, "b", "medium", false);
+
+  var totals = topicTotals(scores, "a");
+  expect(totals.right === 2 && totals.total === 3, "totals should add up across difficulties");
+  expect(scores.a.easy.right === 2 && scores.a.hard.right === 0, "results should stay in their own difficulty");
+  expect(percentRight(totals) === 67, "2 of 3 should be 67%");
+  expect(percentRight(topicTotals(scores, "untried")) === null, "an untried topic has no percent");
+
+  var order = topicsToPractice(scores, [{ id: "c" }, { id: "a" }, { id: "b" }]).map(function (topic) {
+    return topic.id;
+  });
+  expect(order.join(",") === "b,a,c", "lowest percent first and untried topics last, but got " + order);
+
+  expect(topicTotals({ a: "nonsense" }, "a").total === 0, "damaged scores shouldn't break totals");
+  expect(topicTotals({ a: null }, "a").total === 0, "empty scores shouldn't break totals");
+  expect(topicTotals({ a: { easy: null } }, "a").total === 0, "damaged levels shouldn't break totals");
+
+  // Saving a new result on top of damaged scores has to work too.
+  [{ a: "nonsense" }, { a: null }, { a: [] }, { a: { easy: null } }, { a: { easy: { right: "x", total: "y" } } }].forEach(function (damaged) {
+    recordResult(damaged, "a", "easy", true);
+    var repaired = topicTotals(damaged, "a");
+    expect(repaired.right === 1 && repaired.total === 1, "a new result should save over damaged scores");
+  });
+  return errors;
+}
+
 function runAllTests(report) {
   var totalFailures = 0;
 
-  testTheTools().forEach(function (error) {
+  testTheTools().concat(testTheScores()).forEach(function (error) {
     report("FAILED: " + error);
     totalFailures = totalFailures + 1;
   });
@@ -253,6 +293,7 @@ function runAllTests(report) {
 if (typeof document === "undefined") {
   load("js/helpers.js");
   load("js/config.js");
+  load("js/scores.js");
 
   CONFIG.units.forEach(function (unit) {
     unit.topics.forEach(function (topic) {

@@ -13,6 +13,11 @@
   box-sizing: border-box;
 }
 
+/* Makes sure "hidden" always wins over rules like display: flex. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   padding: 24px 16px;
@@ -134,6 +139,36 @@ button.primary {
 
 #answer {
   font-size: 1.15rem;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+#mark-message {
+  margin: 16px 0 0;
+  font-weight: 600;
+}
+
+#score-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#score-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+#score-warning {
+  margin: 12px 0 0;
+  color: var(--muted);
 }
 
 /* Used by the test report in tests/index.html. */
