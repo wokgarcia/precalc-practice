@@ -32,11 +32,35 @@ h1 {
   font-size: 1.6rem;
 }
 
-h2 {
-  margin: 0 0 16px;
+h1 {
+  margin-bottom: 16px;
+}
+
+.menus {
+  display: grid;
+  gap: 12px;
+}
+
+.menus label {
+  display: grid;
+  gap: 4px;
   color: var(--muted);
-  font-size: 1rem;
-  font-weight: 500;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* 16px text stops iPhones from zooming in when a menu is tapped. */
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
 }
 
 .card {

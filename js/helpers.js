@@ -24,16 +24,28 @@ function gcd(a, b) {
   return Math.abs(a);
 }
 
-// Writes (top / bottom) times pi as KaTeX math, already reduced.
-// Example: piFractionTex(15, 180) gives the code for pi/12.
-function piFractionTex(top, bottom) {
+// Rounds to 3 decimal places, the way the class notes do.
+function round3(number) {
+  return number.toFixed(3);
+}
+
+// Writes the fraction (top / bottom) as KaTeX math, already reduced.
+// "symbol" is optional math that goes after the top number.
+// Example: fractionTex(15, 180, "\\pi") gives the code for pi/12.
+function fractionTex(top, bottom, symbol) {
+  symbol = symbol || "";
   var factor = gcd(top, bottom);
   top = top / factor;
   bottom = bottom / factor;
 
-  var numerator = top === 1 ? "\\pi" : top + "\\pi";
+  var numerator = (top === 1 && symbol !== "") ? symbol : top + symbol;
   if (bottom === 1) {
     return numerator;
   }
   return "\\frac{" + numerator + "}{" + bottom + "}";
+}
+
+// Same as fractionTex, for a fraction of pi.
+function piFractionTex(top, bottom) {
+  return fractionTex(top, bottom, "\\pi");
 }

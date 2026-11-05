@@ -14,9 +14,27 @@
 <body>
   <main>
     <h1>Precalc Practice</h1>
-    <h2 id="topic-title"></h2>
 
     <p id="math-warning" hidden>The math can't be drawn right now. Check your internet connection and reload.</p>
+
+    <section class="card menus">
+      <label>
+        Unit
+        <select id="unit-select"></select>
+      </label>
+      <label>
+        Topic
+        <select id="topic-select"></select>
+      </label>
+      <label>
+        Difficulty
+        <select id="difficulty-select">
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </label>
+    </section>
 
     <section class="card">
       <p id="instruction"></p>
@@ -35,9 +53,9 @@
     </section>
   </main>
 
-  <!-- Order matters: helpers first, then topics, then the app. -->
+  <!-- Order matters. app.js loads the topic files listed in config.js. -->
   <script src="js/helpers.js"></script>
-  <script src="topics/degrees-radians.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
