@@ -1,0 +1,118 @@
+:root {
+  --background: #f6f4ee;
+  --card: #ffffff;
+  --text: #22262b;
+  --muted: #5d6670;
+  --line: #dcd8cc;
+  --accent: #2456a6;
+  --accent-text: #ffffff;
+  --answer: #e8f0fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: var(--background);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+h2 {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.card {
+  margin-bottom: 16px;
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+#instruction {
+  margin: 0 0 12px;
+}
+
+#question {
+  font-size: 1.8rem;
+  text-align: center;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+button {
+  flex: 1 1 140px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+#steps {
+  margin: 0;
+  padding-left: 22px;
+}
+
+#steps li {
+  margin-bottom: 14px;
+}
+
+#steps p {
+  margin: 0 0 4px;
+}
+
+/* Long math scrolls sideways inside its own box on small phones. */
+.math {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+  font-size: 1.15rem;
+}
+
+.answer-box {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--answer);
+}
+
+#answer {
+  font-size: 1.15rem;
+}
+
+#math-warning {
+  margin: 0 0 16px;
+  color: var(--muted);
+}

@@ -1,0 +1,5 @@
+# This repo is public, so class PDFs must never be committed.
+*.pdf
+
+# Mac system file
+.DS_Store

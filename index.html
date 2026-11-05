@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Precalc Practice</title>
+
+  <!-- KaTeX: the free library that draws the math. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Precalc Practice</h1>
+    <h2 id="topic-title"></h2>
+
+    <p id="math-warning" hidden>The math can't be drawn right now. Check your internet connection and reload.</p>
+
+    <section class="card">
+      <p id="instruction"></p>
+      <div id="question"></div>
+      <div class="buttons">
+        <button id="solution-button" type="button">Show solution</button>
+        <button id="new-problem-button" class="primary" type="button">New problem</button>
+      </div>
+    </section>
+
+    <section id="solution" class="card" hidden>
+      <ol id="steps"></ol>
+      <div class="answer-box">
+        <strong>Answer:</strong> <span id="answer"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Order matters: helpers first, then topics, then the app. -->
+  <script src="js/helpers.js"></script>
+  <script src="topics/degrees-radians.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
