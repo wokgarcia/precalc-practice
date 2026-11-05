@@ -1,0 +1,135 @@
+{
+  "about": "Tracks which class notes have been read and which topics came from each file. File paths are relative to the AP Precalc folder. Topic status is built (in the app), planned (found in the notes but not built yet) or skipped (left out on purpose, with a reason).",
+  "notesFolders": ["Goodnotes", "Worksheets"],
+  "excludedFiles": [
+    {
+      "file": "Goodnotes/PC Math.pdf",
+      "reason": "Not the right book for this class, so it is not used as a source."
+    }
+  ],
+  "files": [
+    {
+      "file": "Goodnotes/AP Precalc Notes.pdf",
+      "kind": "class notes",
+      "pageCount": 11,
+      "pagesRead": 11,
+      "lastRead": "2026-11-04",
+      "sha256": "9699b4b4d58ba3bd4fefd9786ea260e1a21bd860f172e24e57f0c58eeae0a04b",
+      "topics": [
+        { "id": "degrees-radians", "pages": "2-3", "status": "built" },
+        { "id": "degrees-minutes-seconds", "pages": "3", "status": "planned" },
+        { "id": "finding-quadrants", "pages": "3", "status": "planned" },
+        { "id": "coterminal-angles", "pages": "3", "status": "planned" },
+        { "id": "arc-length-sector-area", "pages": "4", "status": "planned" },
+        { "id": "angular-linear-velocity", "pages": "4", "status": "planned" },
+        { "id": "unit-circle-trig-values", "pages": "2, 5", "status": "planned" },
+        { "id": "right-triangle-trig", "pages": "5", "status": "planned" },
+        { "id": "graphing-sine-cosine", "pages": "6-7", "status": "planned" },
+        { "id": "graphing-other-trig", "pages": "8", "status": "planned" },
+        { "id": "sinusoidal-models", "pages": "9", "status": "planned" },
+        { "id": "inverse-trig", "pages": "9-10", "status": "planned" },
+        { "id": "inverse-trig-compositions", "pages": "10", "status": "planned" },
+        { "id": "fundamental-identities", "pages": "11", "status": "planned" }
+      ],
+      "uncertain": [
+        { "page": "2", "note": "Notes say 7 pi^2 / 1440 is about 0.48. It is about 0.048. The app uses 0.048." },
+        { "page": "3", "note": "Notes say 7 * 180 / pi = 40.070 degrees. It is 401.070 degrees, which matches the next line of the notes." },
+        { "page": "3", "note": "Notes say 1/60 is about .016. Rounded to 3 places it is 0.017. The app uses 0.017." },
+        { "page": "7", "note": "The boxed rule says ymax is D - |A|. It should be D + |A|, which matches the SP/1Q table on the same page." },
+        { "page": "10", "note": "Hard to read: csc(arctan(-5/12)) looks like it was written as 13/5. It should be -13/5." }
+      ]
+    },
+    {
+      "file": "Goodnotes/Sine, Cosine, Tangent Waves.pdf",
+      "kind": "graph practice",
+      "pageCount": 3,
+      "pagesRead": 3,
+      "lastRead": "2026-11-04",
+      "sha256": "2b619b8ffbc3c6d4a7d7674cb55bc9ab5edf2cea101de25c64053738508960e6",
+      "topics": [
+        { "id": "graphing-other-trig", "pages": "1-3", "status": "planned" }
+      ],
+      "uncertain": []
+    },
+    {
+      "file": "Goodnotes/Unit Circle Chart (1).pdf",
+      "kind": "reference chart",
+      "pageCount": 2,
+      "pagesRead": 2,
+      "lastRead": "2026-11-04",
+      "sha256": "4674fc79a3d1f95bd2deba68cf6ad8399bc22abfcb73e15f8c188f4e58630291",
+      "topics": [
+        { "id": "unit-circle-trig-values", "pages": "1-2", "status": "planned" }
+      ],
+      "uncertain": []
+    },
+    {
+      "file": "Goodnotes/Unit Circle Chart.pdf",
+      "kind": "reference chart",
+      "pageCount": 1,
+      "pagesRead": 1,
+      "lastRead": "2026-11-04",
+      "sha256": "4f962a28b8ac708cfb00b1145d0da786264e158559f89d17c397955e60abfe78",
+      "topics": [
+        { "id": "unit-circle-trig-values", "pages": "1", "status": "planned" }
+      ],
+      "uncertain": []
+    },
+    {
+      "file": "Worksheets/Graphing Sine and Cosine.pdf",
+      "kind": "worksheet",
+      "pageCount": 1,
+      "pagesRead": 1,
+      "lastRead": "2026-11-04",
+      "sha256": "f8307233cfb897c8025e8660194faea857b42503ea7e7391207535c24f0f7b5c",
+      "topics": [
+        { "id": "graphing-sine-cosine", "pages": "1", "status": "planned" }
+      ],
+      "uncertain": []
+    },
+    {
+      "file": "Worksheets/Triangle Trig Worksheet.pdf",
+      "kind": "completed worksheet",
+      "pageCount": 1,
+      "pagesRead": 1,
+      "lastRead": "2026-11-04",
+      "sha256": "a6d9eeac4f15bdae05c6248e199117258da492216fc371f5e8d35cd382aa3883",
+      "topics": [
+        { "id": "right-triangle-trig", "pages": "1", "status": "planned" }
+      ],
+      "uncertain": [
+        { "page": "1", "note": "Only read at low zoom so far. Zoom in on the worked solutions before building right-triangle-trig." }
+      ]
+    },
+    {
+      "file": "Worksheets/Trig Scratch Work - Non-graded.pdf",
+      "kind": "practice work",
+      "pageCount": 1,
+      "pagesRead": 1,
+      "lastRead": "2026-11-04",
+      "sha256": "0f5dda3b00b86c005fbb0cac24140a528b2e06306b06f6f270fd309fc1e91578",
+      "topics": [
+        { "id": "degrees-radians", "pages": "1", "status": "built" },
+        { "id": "arc-length-sector-area", "pages": "1", "status": "planned" },
+        { "id": "angular-linear-velocity", "pages": "1", "status": "planned" },
+        { "id": "right-triangle-trig", "pages": "1", "status": "planned" },
+        { "id": "unit-circle-trig-values", "pages": "1", "status": "planned" }
+      ],
+      "uncertain": [
+        { "page": "1", "note": "Very large page. Basic Trig Test items 5-36 were read zoomed in. The rest, including the ChatGPT Practice Test, was only read at low zoom. Zoom in before building topics from it." }
+      ]
+    },
+    {
+      "file": "Worksheets/Worksheet triangle trig.pdf",
+      "kind": "worksheet",
+      "pageCount": 1,
+      "pagesRead": 1,
+      "lastRead": "2026-11-04",
+      "sha256": "db57c26174e03c6448a9571abe2fc38fbcb4aea5b26cd7ae0b3400df21a83a8a",
+      "topics": [
+        { "id": "right-triangle-trig", "pages": "1", "status": "planned" }
+      ],
+      "uncertain": []
+    }
+  ]
+}

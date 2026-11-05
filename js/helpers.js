@@ -49,3 +49,18 @@ function fractionTex(top, bottom, symbol) {
 function piFractionTex(top, bottom) {
   return fractionTex(top, bottom, "\\pi");
 }
+
+// Writes where a topic came from, in words.
+// Example: "Source: your notes (AP Precalc Notes, p. 2-3)"
+function sourceText(topic) {
+  if (topic.source === "AP") {
+    return "Source: AP Precalculus framework";
+  }
+
+  var files = topic.notes.map(function (note) {
+    var name = note.file.replace(/^.*\//, "").replace(/\.pdf$/i, "");
+    return name + ", p. " + note.pages;
+  });
+  var start = topic.source === "both" ? "Source: your notes and the AP framework" : "Source: your notes";
+  return start + " (" + files.join("; ") + ")";
+}

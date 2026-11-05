@@ -294,8 +294,10 @@
 
   TOPICS["degrees-radians"] = {
     source: "notes",
-    notesFile: "AP Precalc Notes.pdf",
-    notesPages: "2-3",
+    notes: [
+      { file: "Goodnotes/AP Precalc Notes.pdf", pages: "2-3" },
+      { file: "Worksheets/Trig Scratch Work - Non-graded.pdf", pages: "1" }
+    ],
     generate: function (difficulty) {
       if (difficulty === "hard") {
         return hardProblem();

@@ -139,12 +139,121 @@ function findTopicErrors(id) {
   if (["notes", "AP", "both"].indexOf(topic.source) === -1) {
     errors.push('source must be "notes", "AP" or "both"');
   }
-  if (topic.source !== "AP" && !topic.notesFile) {
-    errors.push("no notesFile saying which notes it came from");
+  if (topic.source === "notes" || topic.source === "both") {
+    if (!Array.isArray(topic.notes) || topic.notes.length === 0) {
+      errors.push("no notes list saying which notes it came from");
+    } else {
+      topic.notes.forEach(function (note) {
+        if (!note.file || !note.pages) {
+          errors.push("each notes entry needs a file and pages");
+        }
+      });
+    }
   }
   if (typeof CHECKS[id] !== "function") {
     errors.push("the checker tests/checks/" + id + ".js is missing or has an error");
   }
+  return errors;
+}
+
+// ----- Checks on notes-log.json -----
+// Terminal only, because browsers can't read a file opened by double-clicking.
+
+// Makes sure the log's entries are filled in correctly.
+function findLogEntryErrors(entry) {
+  var errors = [];
+  var name = entry.file || "(an entry with no file)";
+
+  if (!entry.file) errors.push("a file entry has no file name");
+  if (!(entry.pageCount > 0)) errors.push(name + ": pageCount must be above 0");
+  if (!(entry.pagesRead >= 0 && entry.pagesRead <= entry.pageCount)) {
+    errors.push(name + ": pagesRead must be between 0 and pageCount");
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.lastRead)) errors.push(name + ": lastRead must look like 2026-11-04");
+  if (!/^[0-9a-f]{64}$/.test(entry.sha256)) errors.push(name + ": sha256 is missing or the wrong length");
+  if (!Array.isArray(entry.topics)) errors.push(name + ": topics must be a list");
+  if (!Array.isArray(entry.uncertain)) errors.push(name + ": uncertain must be a list");
+
+  (entry.topics || []).forEach(function (topic) {
+    if (!topic.id || !topic.pages) errors.push(name + ": each topic needs an id and pages");
+    if (["built", "planned", "skipped"].indexOf(topic.status) === -1) {
+      errors.push(name + ": " + topic.id + " has an unknown status");
+    }
+    if (topic.status === "skipped" && !topic.reason) {
+      errors.push(name + ": skipped topic " + topic.id + " needs a reason");
+    }
+  });
+  return errors;
+}
+
+// Makes sure the log, config.js and the topic files all agree.
+function findNotesLogErrors(log) {
+  var errors = [];
+
+  if (!Array.isArray(log.files)) return ["notes-log.json has no files list"];
+  if (!Array.isArray(log.excludedFiles)) return ["notes-log.json has no excludedFiles list"];
+
+  var excluded = log.excludedFiles.map(function (entry) {
+    return entry.file;
+  });
+  var filesByName = {};
+  var statusById = {};
+
+  log.files.forEach(function (entry) {
+    errors = errors.concat(findLogEntryErrors(entry));
+    if (filesByName[entry.file]) errors.push(entry.file + " is listed twice");
+    if (excluded.indexOf(entry.file) !== -1) errors.push(entry.file + " is excluded but also listed");
+    filesByName[entry.file] = entry;
+
+    (entry.topics || []).forEach(function (topic) {
+      if (statusById[topic.id] && statusById[topic.id] !== topic.status) {
+        errors.push(topic.id + " has different statuses in different files");
+      }
+      statusById[topic.id] = topic.status;
+    });
+  });
+
+  var configIds = [];
+  CONFIG.units.forEach(function (unit) {
+    unit.topics.forEach(function (topic) {
+      configIds.push(topic.id);
+    });
+  });
+
+  // The log can't disagree with the app about what's built.
+  Object.keys(statusById).forEach(function (id) {
+    var isInApp = configIds.indexOf(id) !== -1;
+    if (statusById[id] === "built" && !isInApp) errors.push(id + " is marked built but isn't in config.js");
+    if (statusById[id] !== "built" && isInApp) errors.push(id + " is in config.js but isn't marked built");
+  });
+
+  // Every file a topic names must be in the log, and the reverse.
+  configIds.forEach(function (id) {
+    var topic = TOPICS[id];
+    if (topic === undefined || topic.source === "AP") return;
+
+    var named = (topic.notes || []).map(function (note) {
+      return note.file;
+    });
+    named.forEach(function (file) {
+      var entry = filesByName[file];
+      if (excluded.indexOf(file) !== -1) {
+        errors.push(id + " uses an excluded file: " + file);
+      } else if (!entry) {
+        errors.push(id + " names a file that isn't in the log: " + file);
+      } else if (!entry.topics.some(function (t) { return t.id === id; })) {
+        errors.push(file + " doesn't list " + id + " in the log");
+      }
+    });
+    log.files.forEach(function (entry) {
+      if (entry.topics.some(function (t) { return t.id === id && t.status === "built"; }) &&
+          named.indexOf(entry.file) === -1) {
+        errors.push(id + " should name " + entry.file + " in its notes list");
+      }
+    });
+    if (statusById[id] === undefined) errors.push(id + " isn't in notes-log.json");
+  });
+
   return errors;
 }
 
@@ -210,6 +319,17 @@ function testTheTools() {
   expect("\\approx -1.552", -1.552);
   expect("\\frac{157.5^\\circ}{\\pi}", 157.5 / Math.PI);
   expect("\\frac{2\\cancel{\\pi}}{3} \\cdot \\frac{180^\\circ}{\\cancel{\\pi}}", 120);
+
+  // Source labels, for all three kinds of source.
+  function expectSource(topic, words) {
+    if (sourceText(topic) !== words) {
+      errors.push("sourceText gave: " + sourceText(topic));
+    }
+  }
+  var notes = [{ file: "Goodnotes/My Notes.pdf", pages: "2" }, { file: "Worksheets/Page.pdf", pages: "1" }];
+  expectSource({ source: "notes", notes: notes }, "Source: your notes (My Notes, p. 2; Page, p. 1)");
+  expectSource({ source: "both", notes: notes }, "Source: your notes and the AP framework (My Notes, p. 2; Page, p. 1)");
+  expectSource({ source: "AP" }, "Source: AP Precalculus framework");
   return errors;
 }
 
@@ -279,6 +399,25 @@ function runAllTests(report) {
       });
     });
   });
+
+  if (typeof readFile === "function") {
+    report("notes-log.json");
+    var logErrors;
+    try {
+      logErrors = findNotesLogErrors(JSON.parse(readFile("notes-log.json")));
+    } catch (error) {
+      logErrors = ["notes-log.json is missing or isn't valid JSON: " + error.message];
+    }
+    logErrors.forEach(function (error) {
+      report("  FAILED: " + error);
+      totalFailures = totalFailures + 1;
+    });
+    if (logErrors.length === 0) {
+      report("  ok     matches config.js and the topic files");
+    }
+  } else {
+    report("Note: notes-log.json wasn't tested here. Use tests/run-tests.sh for that.");
+  }
 
   if (typeof katex === "undefined") {
     report("Note: KaTeX drawing wasn't tested here. Use tests/index.html for that.");

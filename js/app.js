@@ -11,6 +11,7 @@ var topicSelect = document.getElementById("topic-select");
 var difficultySelect = document.getElementById("difficulty-select");
 var instruction = document.getElementById("instruction");
 var question = document.getElementById("question");
+var sourceLine = document.getElementById("source-line");
 var solution = document.getElementById("solution");
 var stepList = document.getElementById("steps");
 var answer = document.getElementById("answer");
@@ -113,6 +114,7 @@ function showNewProblem() {
 
   instruction.textContent = problem.instruction;
   drawMath(question, problem.questionTex);
+  sourceLine.textContent = sourceText(topic);
 
   // Build the solution now, but keep it hidden until the button is pressed.
   stepList.textContent = "";
