@@ -136,6 +136,13 @@ button.primary {
   font-size: 1.15rem;
 }
 
+/* Used by the test report in tests/index.html. */
+pre {
+  margin: 0;
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+
 #math-warning {
   margin: 0 0 16px;
   color: var(--muted);

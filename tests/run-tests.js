@@ -1,0 +1,270 @@
+// run-tests.js
+// Generates many problems for every topic and checks each one.
+//
+// Two ways to run it:
+//   In a browser: open tests/index.html
+//   In Terminal:  bash tests/run-tests.sh
+//
+// Every topic needs a checker in tests/checks/<id>.js. The checker works out
+// the right answer by itself, so a bug in a topic can't hide its own mistake.
+
+var PROBLEMS_PER_LEVEL = 3000;
+var LEVELS = ["easy", "medium", "hard"];
+var MIN_DIFFERENT_PROBLEMS = 10;  // catches a generator that barely varies
+var MAX_FAILURES_SHOWN = 3;       // per level, so the report stays readable
+var KATEX_SAMPLE = 500;           // problems per level to draw with KaTeX
+
+var CHECKS = {};
+
+// ----- Tools for checkers -----
+
+// Turns math code into a number, so answers can be recalculated.
+// Example: texToNumber("\\frac{5\\pi}{6}") gives 2.617...
+function texToNumber(tex) {
+  var text = tex.replace(/^\s*(=|\\approx)\s*/, "");
+  text = text.replace(/\^\\circ/g, "");
+  text = text.replace(/\\cancel\{([^{}]*)\}/g, "$1");
+  text = text.replace(/\\cdot/g, "*");
+
+  var before;
+  do {
+    before = text;
+    text = text.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
+  } while (text !== before);
+
+  text = text.replace(/\\pi\^2/g, "(PI*PI)");
+  text = text.replace(/\\pi/g, "PI");
+  text = text.replace(/(\d)(\(PI|PI)/g, "$1*$2");
+
+  if (!/^[0-9+\-*\/().\sPI]+$/.test(text)) {
+    throw new Error("the test can't read this math: " + tex);
+  }
+  return new Function("var PI = Math.PI; return (" + text + ");")();
+}
+
+// True if two numbers are equal, ignoring tiny computer rounding differences.
+function sameNumber(a, b) {
+  return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+}
+
+// True if "shown" is "actual" rounded to 3 decimal places.
+function roundedCorrectly(shown, actual) {
+  return Math.abs(shown - actual) <= 0.0005 + 1e-9;
+}
+
+// True if every fraction in the math is fully reduced.
+function fractionsAreReduced(tex) {
+  var pattern = /\\frac\{(\d*)[^{}]*\}\{(\d+)\}/g;
+  var match = pattern.exec(tex);
+  while (match !== null) {
+    var top = match[1] === "" ? 1 : Number(match[1]);
+    if (gcd(top, Number(match[2])) !== 1) {
+      return false;
+    }
+    match = pattern.exec(tex);
+  }
+  return true;
+}
+
+// ----- Checks that apply to every topic -----
+
+function bracesAreBalanced(tex) {
+  var depth = 0;
+  for (var i = 0; i < tex.length; i++) {
+    if (tex[i] === "{") depth = depth + 1;
+    if (tex[i] === "}") depth = depth - 1;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+// Returns a list of everything wrong with how a problem is written.
+function findCleanlinessErrors(problem) {
+  var errors = [];
+
+  if (!problem.instruction) errors.push("no instruction");
+  if (!problem.questionTex) errors.push("no question");
+  if (!problem.answerTex) errors.push("no answer");
+  if (!problem.steps || problem.steps.length === 0) {
+    errors.push("no solution steps");
+    return errors;
+  }
+
+  var allTex = [problem.questionTex, problem.answerTex];
+  problem.steps.forEach(function (step) {
+    if (!step.text) errors.push("a step has no words");
+    if (!step.tex) errors.push("a step has no math");
+    allTex.push(step.tex);
+  });
+
+  var everything = JSON.stringify(problem);
+  if (/undefined|NaN|Infinity|null|\[object/.test(everything)) {
+    errors.push("contains a broken value like undefined or NaN");
+  }
+
+  allTex.forEach(function (tex) {
+    if (tex === undefined) return;
+    if (!bracesAreBalanced(tex)) errors.push("unbalanced braces: " + tex);
+    if (/--|\+\s*-|-\s*\+/.test(tex)) errors.push("messy signs: " + tex);
+    if (/\d\.\d{6,}/.test(tex)) errors.push("too many decimals: " + tex);
+    if (/-0(\.0+)?(?![\d.])/.test(tex)) errors.push("negative zero: " + tex);
+  });
+
+  // KaTeX is only available in the browser version of the tests.
+  if (typeof katex !== "undefined" && problem.shouldDraw) {
+    allTex.forEach(function (tex) {
+      try {
+        katex.renderToString(tex, { throwOnError: true });
+      } catch (error) {
+        errors.push("KaTeX can't draw: " + tex);
+      }
+    });
+  }
+
+  return errors;
+}
+
+// ----- Checks on the topic itself -----
+
+function findTopicErrors(id) {
+  var topic = TOPICS[id];
+  var errors = [];
+
+  if (topic === undefined) {
+    return ["the file topics/" + id + ".js is missing or has an error"];
+  }
+  if (typeof topic.generate !== "function") {
+    errors.push("no generate function");
+  }
+  if (["notes", "AP", "both"].indexOf(topic.source) === -1) {
+    errors.push('source must be "notes", "AP" or "both"');
+  }
+  if (topic.source !== "AP" && !topic.notesFile) {
+    errors.push("no notesFile saying which notes it came from");
+  }
+  if (typeof CHECKS[id] !== "function") {
+    errors.push("the checker tests/checks/" + id + ".js is missing or has an error");
+  }
+  return errors;
+}
+
+// ----- Testing one difficulty level -----
+
+function testLevel(id, level, report) {
+  var different = {};
+  var failures = 0;
+
+  for (var i = 0; i < PROBLEMS_PER_LEVEL; i++) {
+    var problem = null;
+    var errors;
+
+    try {
+      problem = TOPICS[id].generate(level);
+      problem.shouldDraw = i < KATEX_SAMPLE;
+      errors = findCleanlinessErrors(problem);
+      delete problem.shouldDraw;
+      if (problem.steps && problem.steps.length > 0) {
+        errors = errors.concat(CHECKS[id](problem));
+      }
+      different[problem.questionTex] = true;
+    } catch (error) {
+      errors = ["crashed: " + error.message];
+    }
+
+    if (errors.length > 0) {
+      failures = failures + 1;
+      if (failures <= MAX_FAILURES_SHOWN) {
+        var shown = problem ? problem.questionTex + "  =>  " + problem.answerTex : "(no problem)";
+        report("    FAILED: " + shown);
+        errors.forEach(function (error) {
+          report("      " + error);
+        });
+      }
+    }
+  }
+
+  var differentCount = Object.keys(different).length;
+  if (differentCount < MIN_DIFFERENT_PROBLEMS) {
+    report("    FAILED: only " + differentCount + " different problems");
+    failures = failures + 1;
+  }
+
+  report("  " + (failures === 0 ? "ok    " : "FAILED") + " " + level + ": " +
+    PROBLEMS_PER_LEVEL + " problems, " + differentCount + " different, " +
+    failures + " failed");
+  return failures;
+}
+
+// ----- Testing everything -----
+
+function testTheTools() {
+  var errors = [];
+  function expect(tex, value) {
+    if (!sameNumber(texToNumber(tex), value)) {
+      errors.push("texToNumber is wrong for " + tex);
+    }
+  }
+  expect("\\frac{5\\pi}{6}", 5 * Math.PI / 6);
+  expect("= \\frac{7\\pi^2}{1440}", 7 * Math.PI * Math.PI / 1440);
+  expect("\\frac{\\pi}{12}", Math.PI / 12);
+  expect("\\approx -1.552", -1.552);
+  expect("\\frac{157.5^\\circ}{\\pi}", 157.5 / Math.PI);
+  expect("\\frac{2\\cancel{\\pi}}{3} \\cdot \\frac{180^\\circ}{\\cancel{\\pi}}", 120);
+  return errors;
+}
+
+function runAllTests(report) {
+  var totalFailures = 0;
+
+  testTheTools().forEach(function (error) {
+    report("FAILED: " + error);
+    totalFailures = totalFailures + 1;
+  });
+
+  CONFIG.units.forEach(function (unit) {
+    unit.topics.forEach(function (topic) {
+      report(unit.title + " > " + topic.title);
+
+      var topicErrors = findTopicErrors(topic.id);
+      if (topicErrors.length > 0) {
+        topicErrors.forEach(function (error) {
+          report("  FAILED: " + error);
+          totalFailures = totalFailures + 1;
+        });
+        return;
+      }
+
+      LEVELS.forEach(function (level) {
+        totalFailures = totalFailures + testLevel(topic.id, level, report);
+      });
+    });
+  });
+
+  if (typeof katex === "undefined") {
+    report("Note: KaTeX drawing wasn't tested here. Use tests/index.html for that.");
+  }
+  report(totalFailures === 0 ? "RESULT: ALL TESTS PASSED" : "RESULT: " + totalFailures + " FAILED");
+  return totalFailures;
+}
+
+// ----- Terminal version -----
+// The browser version starts from tests/index.html instead.
+
+if (typeof document === "undefined") {
+  load("js/helpers.js");
+  load("js/config.js");
+
+  CONFIG.units.forEach(function (unit) {
+    unit.topics.forEach(function (topic) {
+      ["topics/", "tests/checks/"].forEach(function (folder) {
+        try {
+          load(folder + topic.id + ".js");
+        } catch (error) {
+          print("Could not load " + folder + topic.id + ".js: " + error);
+        }
+      });
+    });
+  });
+
+  runAllTests(print);
+}

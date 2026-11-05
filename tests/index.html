@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Precalc Practice Tests</title>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <main>
+    <h1>Tests</h1>
+    <section class="card">
+      <p id="summary"><strong>Running tests...</strong></p>
+      <pre id="report"></pre>
+    </section>
+  </main>
+
+  <script src="../js/helpers.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="run-tests.js"></script>
+  <script>
+    // Loads every topic and checker listed in config.js, then runs the tests.
+    var files = [];
+    CONFIG.units.forEach(function (unit) {
+      unit.topics.forEach(function (topic) {
+        files.push("../topics/" + topic.id + ".js");
+        files.push("checks/" + topic.id + ".js");
+      });
+    });
+
+    var remaining = files.length;
+    function finishedOne() {
+      remaining = remaining - 1;
+      if (remaining === 0) {
+        // The short wait lets "Running tests..." appear first.
+        setTimeout(startTests, 50);
+      }
+    }
+
+    function startTests() {
+      var lines = [];
+      var failures = runAllTests(function (line) {
+        lines.push(line);
+      });
+      document.getElementById("report").textContent = lines.join("\n");
+      document.getElementById("summary").textContent =
+        failures === 0 ? "All tests passed." : failures + " failed. See the details below.";
+    }
+
+    files.forEach(function (file) {
+      var script = document.createElement("script");
+      script.src = file;
+      script.onload = finishedOne;
+      script.onerror = finishedOne;
+      document.body.appendChild(script);
+    });
+  </script>
+</body>
+</html>
